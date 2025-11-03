@@ -1,0 +1,81 @@
+{
+  "http": {
+    "routers": {
+      "my-ns-svc-a-8080": {
+        "entryPoints": [
+          "http-10000"
+        ],
+        "service": "my-ns-svc-a-8080",
+        "rule": "Host(`svc-a.my-ns.traefik.mesh`) || Host(`svc-a.my-ns.maesh`) || Host(`10.10.14.1`)",
+        "priority": 1002
+      },
+      "my-ns-svc-a-8081": {
+        "entryPoints": [
+          "http-10001"
+        ],
+        "service": "my-ns-svc-a-8081",
+        "rule": "Host(`svc-a.my-ns.traefik.mesh`) || Host(`svc-a.my-ns.maesh`) || Host(`10.10.14.1`)",
+        "priority": 1002
+      },
+      "readiness": {
+        "entryPoints": [
+          "readiness"
+        ],
+        "service": "readiness",
+        "rule": "Path(`/ping`)"
+      }
+    },
+    "services": {
+      "block-all-service": {
+        "loadBalancer": {
+          "passHostHeader": false
+        }
+      },
+      "my-ns-svc-a-8080": {
+        "loadBalancer": {
+          "servers": [
+            {
+              "url": "http://10.10.2.1:8080"
+            },
+            {
+              "url": "http://10.10.2.2:8080"
+            }
+          ],
+          "passHostHeader": true
+        }
+      },
+      "my-ns-svc-a-8081": {
+        "loadBalancer": {
+          "servers": [
+            {
+              "url": "http://10.10.2.1:8080"
+            },
+            {
+              "url": "http://10.10.2.2:8081"
+            }
+          ],
+          "passHostHeader": true
+        }
+      },
+      "readiness": {
+        "loadBalancer": {
+          "servers": [
+            {
+              "url": "http://127.0.0.1:8080"
+            }
+          ],
+          "passHostHeader": true
+        }
+      }
+    },
+    "middlewares": {
+      "block-all-middleware": {
+        "ipWhiteList": {
+          "sourceRange": [
+            "255.255.255.255"
+          ]
+        }
+      }
+    }
+  }
+}
